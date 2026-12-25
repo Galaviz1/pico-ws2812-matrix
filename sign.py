@@ -63,6 +63,10 @@ MINT = (40, 230, 140)
 TREE_HOLD_STEPS = 24      # x TREE_STEP_MS: how long the tree shimmers (~3 s)
 TREE_STEP_MS = 120
 
+# After the tree has burnt, a fire keeps going from the bottom of the panel
+# for this many frames (x 60 ms), then dies down before the rain.
+GROUND_FIRE_STEPS = 70    # ~4 s
+
 # The Matrix digital rain shown after the tree. RAIN_DENSITY is the dial:
 # drops falling per column at once (higher = denser rain). RAIN_TAIL is how
 # many fading cells trail each bright head.
@@ -244,7 +248,9 @@ def frames():
     yield logo_frame(), LOGO_HOLD_MS
     yield from scroll()
     yield from tree(fade=False)
-    yield from burning_tree(hold=0)    # it catches fire right after the shimmer
+    # It catches fire right after the shimmer, and the fire carries on from the
+    # bottom of the panel for a few seconds after the tree is gone.
+    yield from burning_tree(hold=0, ground=GROUND_FIRE_STEPS)
     yield from matrix_rain()
 
 

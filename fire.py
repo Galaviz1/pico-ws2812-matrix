@@ -42,6 +42,7 @@ CANDLE_MS = 60
 
 TREE_MS = 60
 TREE_HOLD = 18            # frames the green tree stands before it catches
+GROUND_RAMP = 15          # frames for the ground fire to flare up, and to die down
 
 # Same tree as sign.py, copied so this file runs without sign.py on the board.
 TREE = [
@@ -111,18 +112,30 @@ def _rise(heat):
 
 # --- 1. Campfire ------------------------------------------------------------
 
+def _bed_fuel():
+    """Peak heat of the fuel bed per column: hottest in the middle, so it reads
+    as one fire, not a wall."""
+    mid = (W - 1) / 2
+    return [int(255 - 175 * abs(x - mid) / (W / 2)) for x in range(W)]
+
+
+def _stoke(bed, fuel, level=1.0):
+    """Refill the fuel bed for one frame, scaled by level (0 = out, 1 = full).
+    A few cold gaps each frame make the flames break up."""
+    for x in range(W):
+        if random.random() < 0.85:
+            bed[x] = int(random.randint(fuel[x] * 2 // 3, fuel[x]) * level)
+        else:
+            bed[x] = 0
+
+
 def campfire(steps=CAMPFIRE_STEPS):
     """A fuel bed flickering under the bottom row, its heat rising as flames."""
     heat = [[0] * W for _ in range(H + 1)]
-    mid = (W - 1) / 2
-    # The bed is hottest in the middle, so it reads as one fire, not a wall.
-    fuel = [int(255 - 175 * abs(x - mid) / (W / 2)) for x in range(W)]
+    fuel = _bed_fuel()
     px = [OFF] * (W * H)
     for _ in range(steps):
-        bed = heat[H]
-        for x in range(W):
-            # A few cold gaps in the bed each frame make the flames break up.
-            bed[x] = random.randint(fuel[x] * 2 // 3, fuel[x]) if random.random() < 0.85 else 0
+        _stoke(heat[H], fuel)
         _rise(heat)
         px = [PAL[heat[y][x]] for y in range(H) for x in range(W)]
         yield px, CAMPFIRE_MS
@@ -186,10 +199,13 @@ def candles(steps=CANDLE_STEPS):
 
 # --- 3. The tree burns ------------------------------------------------------
 
-def burning_tree(hold=TREE_HOLD):
+def burning_tree(hold=TREE_HOLD, ground=0):
     """The tree catches at the base, burns up and down, and leaves embers.
 
     hold: frames the green tree stands first (0 when sign.py has just shown it).
+    ground: once the last of the tree has caught and burnt, keep a fire going
+    from the bottom of the panel for this many frames (it flares up over the
+    embers, holds, then dies down), so the fire doesn't stop with the tree.
     """
     xoff = (W - len(TREE[0])) // 2
     tree = {}                 # (x, y) -> -1 standing, >0 frames of fuel left, 0 burnt
@@ -200,6 +216,8 @@ def burning_tree(hold=TREE_HOLD):
     ember = {}                # burnt cell -> glow 0-255, dying away
     sparks = []               # [x, y] rising one row per frame
     heat = [[0] * W for _ in range(H + 1)]
+    fuel = _bed_fuel()
+    after = -1                # frames since the tree finished burning
     green = _scale(MINT, 0.8)
 
     def draw():
@@ -251,6 +269,13 @@ def burning_tree(hold=TREE_HOLD):
                 chance += 0.04
             if random.random() < chance:
                 tree[(x, y)] = random.randint(6, 12)
+        if not burning and not standing:
+            after += 1
+        if ground and after >= 0:
+            if after < ground:
+                _stoke(heat[H], fuel, min(1.0, (after + 1) / GROUND_RAMP))
+            else:
+                _stoke(heat[H], fuel, max(0.0, 1 - (after - ground) / GROUND_RAMP))
         _rise(heat)
         for x, y in burning:
             heat[y][x] = max(heat[y][x], random.randint(180, 255))
@@ -270,6 +295,7 @@ def burning_tree(hold=TREE_HOLD):
         px = draw()
         yield px, TREE_MS
         if not burning and not standing and not ember and not sparks \
+                and (not ground or after >= ground + GROUND_RAMP) \
                 and max(max(r) for r in heat) < 40:
             break
     yield [OFF] * (W * H), 600

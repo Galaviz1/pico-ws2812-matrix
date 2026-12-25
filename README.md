@@ -5,12 +5,13 @@ starting with a sign for the YouTube channel **Paradox Transistor Lab**: a
 rainbow wipe, the play-button logo, then the logo sliding out to the left with
 the channel name right behind it, as one continuous ticker, then the
 channel's tree icon scanning in, in mint green, catching fire and burning down
-to embers, and finally a Matrix-style digital rain.
+to embers while a fire keeps going from the bottom of the panel for a few
+seconds, and finally a Matrix-style digital rain.
 
 ![The sign: rainbow wipe, YouTube logo, "Paradox Transistor Lab" scrolling](docs/sign.gif)
 
 *Rendered on a computer by `preview.py` from the same code the Pico runs, so
-this is exactly what the panel shows (one 33 s cycle).*
+this is exactly what the panel shows (one 35 s cycle).*
 
 ## Hardware
 
@@ -188,7 +189,7 @@ All in `sign.py` unless noted:
 | Scroll direction | `SCROLL_FROM` in `config.py`: `"right"` (normal reading order) or `"left"` |
 | Text colours | `scroll()` — the rainbow comes from `hsv()`; use a fixed `(r, g, b)` for one colour |
 | The logo | `LOGO`, 8 strings of `R` (red), `W` (white), `.` (off) |
-| The tree icon | `TREE` (`#` lit), colour `MINT`, shimmer length `TREE_HOLD_STEPS`. The fire after it is `burning_tree()` in `fire.py`; to go without it, delete that line in `frames()` and change `tree(fade=False)` back to `tree()` |
+| The tree icon | `TREE` (`#` lit), colour `MINT`, shimmer length `TREE_HOLD_STEPS`. The fire after it is `burning_tree()` in `fire.py`; how long the ground fire lasts afterwards is `GROUND_FIRE_STEPS` (× 60 ms); to go without it, delete that line in `frames()` and change `tree(fade=False)` back to `tree()` |
 | Order of the parts | `frames()` |
 | Gap between logo and text, logo hold time | `LOGO_GAP`, `LOGO_HOLD_MS` |
 | Brightness, current limit | `config.py` |
