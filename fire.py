@@ -186,8 +186,11 @@ def candles(steps=CANDLE_STEPS):
 
 # --- 3. The tree burns ------------------------------------------------------
 
-def burning_tree():
-    """The tree catches at the base, burns up and down, and leaves embers."""
+def burning_tree(hold=TREE_HOLD):
+    """The tree catches at the base, burns up and down, and leaves embers.
+
+    hold: frames the green tree stands first (0 when sign.py has just shown it).
+    """
     xoff = (W - len(TREE[0])) // 2
     tree = {}                 # (x, y) -> -1 standing, >0 frames of fuel left, 0 burnt
     for y, row in enumerate(TREE):
@@ -217,7 +220,7 @@ def burning_tree():
                 px[y * W + x] = (255, 200, 60)
         return px
 
-    for _ in range(TREE_HOLD):
+    for _ in range(hold):
         yield draw(), TREE_MS
 
     mid = xoff + 3

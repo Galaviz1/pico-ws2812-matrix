@@ -5,7 +5,8 @@ Sized from config (one 8x8 panel, or two chained side by side as 16x8). The
 
 Loop: a rainbow wipe, the play-button logo fading in, then the logo sliding
 out to the left with the channel name right behind it, in a rainbow, as one
-continuous ticker, and finally the channel's tree icon scanning in.
+continuous ticker, then the channel's tree icon scanning in and burning down
+(fire.py), and finally the Matrix rain.
 
     ./run_on_pico.sh sign.py          run it (Ctrl-C stops and blanks the panel)
     python3 preview.py                render the same frames to docs/sign.gif
@@ -15,6 +16,7 @@ exactly what the panel will show. main() is the part that needs a Pico.
 """
 
 import config
+from fire import burning_tree
 from font import glyph_columns
 
 TEXT = "@ParadoxTransistor Lab"
@@ -188,12 +190,14 @@ def tree_frame(rows_shown=8, phase=0, level=1.0):
     return px
 
 
-def tree():
-    """Scan in from the ground up, shimmer, fade out."""
+def tree(fade=True):
+    """Scan in from the ground up, shimmer, then fade out (unless it burns next)."""
     for rows in range(1, H + 1):
         yield tree_frame(rows), 70
     for step in range(TREE_HOLD_STEPS):
         yield tree_frame(phase=step % 2), TREE_STEP_MS
+    if not fade:
+        return
     for i in range(9, -1, -1):
         yield tree_frame(level=i / 10), 40
 
@@ -233,13 +237,14 @@ def matrix_rain(steps=RAIN_STEPS, tail=RAIN_TAIL, density=RAIN_DENSITY):
 
 
 def frames():
-    """One full cycle: wipe, logo, ticker, tree, then the Matrix rain."""
+    """One full cycle: wipe, logo, ticker, tree, the tree burning, the Matrix rain."""
     yield from wipe()
     for i in range(1, 11):
         yield logo_frame(i / 10), 40
     yield logo_frame(), LOGO_HOLD_MS
     yield from scroll()
-    yield from tree()
+    yield from tree(fade=False)
+    yield from burning_tree(hold=0)    # it catches fire right after the shimmer
     yield from matrix_rain()
 
 

@@ -56,7 +56,7 @@ PORT=$(prepare) || exit 1
 mp() { python3 -m mpremote connect "$PORT" resume "$@"; }
 
 # The scripts import these on the board, so they must be on its filesystem.
-LIBS="config.py matrix.py font.py"
+LIBS="config.py matrix.py font.py fire.py"
 echo "Copying $LIBS to the board ..."
 for f in $LIBS; do
   mp cp "$f" : >/dev/null || exit 1
@@ -69,7 +69,7 @@ done
 # or font.py never take effect (2026-10-08: every orientation change on the
 # bench was silently ignored until this was added).
 mp exec "import sys
-for k in ('config', 'matrix', 'font', 'sign'):
+for k in ('config', 'matrix', 'font', 'fire', 'sign'):
     sys.modules.pop(k, None)" >/dev/null || exit 1
 PORT=$(prepare) || exit 1
 

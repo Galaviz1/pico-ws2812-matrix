@@ -3,13 +3,14 @@
 An 8×8 WS2812B RGB LED panel driven by a Raspberry Pi Pico in MicroPython,
 starting with a sign for the YouTube channel **Paradox Transistor Lab**: a
 rainbow wipe, the play-button logo, then the logo sliding out to the left with
-the channel name right behind it in a rainbow, as one continuous ticker, and
-finally the channel's tree icon scanning in, in mint green.
+the channel name right behind it, as one continuous ticker, then the
+channel's tree icon scanning in, in mint green, catching fire and burning down
+to embers, and finally a Matrix-style digital rain.
 
 ![The sign: rainbow wipe, YouTube logo, "Paradox Transistor Lab" scrolling](docs/sign.gif)
 
 *Rendered on a computer by `preview.py` from the same code the Pico runs, so
-this is exactly what the panel shows (one 14 s cycle).*
+this is exactly what the panel shows (one 33 s cycle).*
 
 ## Hardware
 
@@ -113,7 +114,7 @@ currents, use a **1000 µF** capacitor in place of the 220 µF.
 | `font.py` | Proportional 8-row pixel font, every glyph drawn as readable `#` art |
 | `test_matrix.py` | Bring-up test: chain order, corners, colour order, diagonal |
 | `sign.py` | The Paradox Transistor Lab sign |
-| `fire.py` | Three fire animations: campfire, candles, the tree burning down |
+| `fire.py` | Three fire animations: campfire, candles, the tree burning down. The sign uses the burning tree, so it is copied to the board with the other libraries |
 | `preview.py` | Renders the sign (or `fire.py`) to a GIF in `docs/` on your computer |
 | `run_on_pico.sh`, `pico_port.py` | Copy the libraries to the Pico and run a script, with the serial-port workarounds this bench's Pico needs |
 
@@ -172,8 +173,8 @@ where `machine` and `neopixel` don't exist, so use the tasks instead:
 | Run whichever file is open | Terminal → Run Task… → *Run current file on Pico* |
 | Preview the animation on the Mac | Terminal → Run Task… → *Preview sign as GIF (no Pico)* |
 
-Each Pico task boots the board if needed and copies `config.py`, `matrix.py`
-and `font.py` first, so edits to those take effect on the next run. Stop a
+Each Pico task boots the board if needed and copies `config.py`, `matrix.py`,
+`font.py` and `fire.py` first, so edits to those take effect on the next run. Stop a
 running script with Ctrl-C in its terminal before starting another.
 
 ## Change the sign
@@ -187,7 +188,7 @@ All in `sign.py` unless noted:
 | Scroll direction | `SCROLL_FROM` in `config.py`: `"right"` (normal reading order) or `"left"` |
 | Text colours | `scroll()` — the rainbow comes from `hsv()`; use a fixed `(r, g, b)` for one colour |
 | The logo | `LOGO`, 8 strings of `R` (red), `W` (white), `.` (off) |
-| The tree icon | `TREE` (`#` lit), colour `MINT`, shimmer length `TREE_HOLD_STEPS` |
+| The tree icon | `TREE` (`#` lit), colour `MINT`, shimmer length `TREE_HOLD_STEPS`. The fire after it is `burning_tree()` in `fire.py`; to go without it, delete that line in `frames()` and change `tree(fade=False)` back to `tree()` |
 | Order of the parts | `frames()` |
 | Gap between logo and text, logo hold time | `LOGO_GAP`, `LOGO_HOLD_MS` |
 | Brightness, current limit | `config.py` |
