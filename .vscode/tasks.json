@@ -29,6 +29,13 @@
       "problemMatcher": []
     },
     {
+      "label": "Run fire animations on Pico",
+      "type": "shell",
+      "command": "./run_on_pico.sh fire.py",
+      "presentation": { "reveal": "always", "panel": "dedicated", "clear": true },
+      "problemMatcher": []
+    },
+    {
       "label": "Preview sign as GIF (no Pico)",
       "type": "shell",
       "command": "python3 preview.py && open docs/sign.gif",

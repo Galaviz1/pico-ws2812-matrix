@@ -1,12 +1,16 @@
-"""Render the sign to docs/sign.gif on your computer (no Pico needed).
+"""Render an animation to a GIF on your computer (no Pico needed).
 
-    python3 preview.py
+    python3 preview.py                  the sign -> docs/sign.gif
+    python3 preview.py fire             all three fire patterns -> docs/fire.gif
+    python3 preview.py fire candles     one fire pattern -> docs/fire-candles.gif
 
 Uses the same frames() as the panel, so the GIF is exactly what the LEDs show,
 one cycle. Needs Pillow:  python3 -m pip install --user pillow
 """
 
+import importlib
 import os
+import sys
 
 from PIL import Image, ImageDraw, ImageFilter
 
@@ -40,12 +44,16 @@ def render(px):
 
 
 def main():
+    name = sys.argv[1] if len(sys.argv) > 1 else "sign"
+    pattern = sys.argv[2] if len(sys.argv) > 2 else None
+    anim = importlib.import_module(name)
+    frames = anim.frames(pattern) if pattern else anim.frames()
     images, durations = [], []
-    for px, ms in sign.frames():
+    for px, ms in frames:
         images.append(render(px))
         durations.append(ms)
     os.makedirs("docs", exist_ok=True)
-    out = os.path.join("docs", "sign.gif")
+    out = os.path.join("docs", "%s%s.gif" % (name, "-" + pattern if pattern else ""))
     # 64 colours per frame keeps the README GIF ~1.4 MB instead of ~3 MB.
     pal = [im.quantize(colors=64, method=Image.MEDIANCUT) for im in images]
     pal[0].save(out, save_all=True, append_images=pal[1:], duration=durations, loop=0, optimize=True)

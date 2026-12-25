@@ -113,7 +113,8 @@ currents, use a **1000 µF** capacitor in place of the 220 µF.
 | `font.py` | Proportional 8-row pixel font, every glyph drawn as readable `#` art |
 | `test_matrix.py` | Bring-up test: chain order, corners, colour order, diagonal |
 | `sign.py` | The Paradox Transistor Lab sign |
-| `preview.py` | Renders the sign to `docs/sign.gif` on your computer |
+| `fire.py` | Three fire animations: campfire, candles, the tree burning down |
+| `preview.py` | Renders the sign (or `fire.py`) to a GIF in `docs/` on your computer |
 | `run_on_pico.sh`, `pico_port.py` | Copy the libraries to the Pico and run a script, with the serial-port workarounds this bench's Pico needs |
 
 ## Run it
@@ -194,6 +195,29 @@ All in `sign.py` unless noted:
 
 Then `python3 preview.py` re-renders `docs/sign.gif` to check it before running
 it on the panel.
+
+## Fire animations
+
+`fire.py` has three fire patterns. By default it plays all three in turn:
+
+| `campfire` | `candles` | `tree` |
+|---|---|---|
+| ![Campfire](docs/fire-campfire.gif) | ![Candles](docs/fire-candles.gif) | ![The tree burning](docs/fire-tree.gif) |
+| A heat simulation: a flickering fuel bed below the bottom row, heat rising and cooling row by row | One white candle per 8×8 panel, each flame swaying, stretching and flickering on its own | The channel's tree catches at the base, burns up through the branches throwing sparks, and dies down to embers |
+
+```bash
+./run_on_pico.sh fire.py              # Ctrl-C stops it and blanks the panel
+python3 preview.py fire campfire      # docs/fire-campfire.gif (or candles, tree)
+```
+
+Settings at the top of `fire.py`:
+
+| What | Where |
+|---|---|
+| Play only one pattern | `PATTERN = "campfire"`, `"candles"` or `"tree"` (`None` = all three) |
+| Flame height (campfire) | `COOLING`: lower means taller flames |
+| Length of each pattern | `CAMPFIRE_STEPS`, `CANDLE_STEPS`; the tree runs until it has burnt out |
+| Brightness for the fire only | `BRIGHTNESS`. At the default 0.03 each colour has only about 8 steps, so orange and yellow merge into red; 0.08 or more shows the full gradient. `MAX_MA` still applies |
 
 ## Troubleshooting
 
